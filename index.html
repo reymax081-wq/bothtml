@@ -1,11 +1,15 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="uk">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Витрина лотов — Diqpo</title>
+  <title>Вітрина лотів — Diqpo</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
+    /* =====================================================================
+       КОЛЬОРОВА ТЕМА ТА ЗМІННІ ДИЗАЙНУ
+       Змінюйте кольори тут, якщо хочете підлаштувати вигляд під свій стиль
+       ===================================================================== */
     :root {
       --bg: var(--tg-theme-bg-color, #141417);
       --card: var(--tg-theme-secondary-bg-color, #1f1f24);
@@ -31,14 +35,17 @@
       display: flex;
       flex-direction: column;
       padding: 14px;
+      padding-bottom: 36px;
       overflow-x: hidden;
     }
 
+    /* Шапка вітрини */
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 12px;
+      gap: 8px;
     }
 
     .brand {
@@ -51,6 +58,12 @@
       color: var(--accent);
     }
 
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .counter {
       font-size: 13px;
       color: var(--hint);
@@ -60,6 +73,134 @@
       border: 1px solid var(--border);
     }
 
+    /* Вкладки навігації між вітриною та збереженими товарами */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mode-btn {
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--hint);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    /* =====================================================================
+       БАНЕР (ОПТИМАЛЬНИЙ РОЗМІР ДЛЯ СМАРТФОНІВ: 16:9 / 360x185 px)
+       Підтримує картинки (URL / base64) та відео (MP4 / WebM)
+       ===================================================================== */
+    .banner-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 200px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: var(--card);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .banner-media {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .banner-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(14, 14, 17, 0.85), rgba(14, 14, 17, 0.12));
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 12px;
+      pointer-events: none;
+    }
+
+    .banner-tag {
+      align-self: flex-start;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 8px;
+      margin-bottom: 4px;
+    }
+
+    .banner-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.25;
+    }
+
+    .banner-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .speed-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--hint);
+    }
+
+    .speed-btn {
+      padding: 5px 9px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .speed-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .banner-arrows {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      padding: 5px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Вкладки категорій */
     .tabs {
       display: flex;
       gap: 8px;
@@ -93,6 +234,7 @@
       font-weight: 600;
     }
 
+    /* Картка лота */
     .card {
       background: var(--card);
       border-radius: 20px;
@@ -101,7 +243,6 @@
       display: flex;
       flex-direction: column;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-      transition: transform 0.25s ease, opacity 0.2s ease;
     }
 
     .image-box {
@@ -256,19 +397,23 @@
     }
 
     .actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .actions-full {
+      grid-column: 1 / -1;
     }
 
     .btn-main {
-      flex: 1;
-      padding: 14px;
+      padding: 13px 14px;
       border-radius: 14px;
       border: none;
       background: var(--accent);
       color: var(--accent-text);
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
@@ -276,14 +421,15 @@
     }
 
     .btn-secondary {
-      padding: 14px 16px;
+      padding: 13px 14px;
       border-radius: 14px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
+      text-align: center;
     }
 
     .swipe-hint {
@@ -292,49 +438,289 @@
       color: var(--hint);
       margin-top: 12px;
     }
+
+    /* Модальне вікно «Заповнити / Редагувати товар» */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal h3 {
+      font-size: 16px;
+      margin-bottom: 2px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      color: var(--hint);
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .field-input,
+    .field-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .field-textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    /* Розділ збережених / вибраних товарів */
+    .saved-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .saved-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .saved-top {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .saved-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #27272d;
+      flex-shrink: 0;
+    }
+
+    .saved-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .saved-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .saved-price {
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .saved-row-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .check-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
 
+  <!-- ВЕРХНЯ ПАНЕЛЬ -->
   <div class="header">
-    <div class="brand">DIQPO <span>ВИТРИНА</span></div>
-    <div class="counter" id="counter">1 / 3</div>
+    <div class="brand">DIQPO <span>ВІТРИНА</span></div>
+    <div class="header-right">
+      <div class="counter" id="savedBadge">Збережено: 0</div>
+      <div class="counter" id="counter">1 / 3</div>
+    </div>
   </div>
 
-  <div class="tabs" id="tabs"></div>
+  <!-- ПЕРЕМИКАЧ РОЗДІЛІВ: ВІТРИНА / ЗБЕРЕЖЕНІ ТА ВІДЕО -->
+  <div class="mode-switch">
+    <button class="mode-btn active" id="modeShowcaseBtn" onclick="switchView('showcase')">🏺 Вітрина</button>
+    <button class="mode-btn" id="modeSavedBtn" onclick="switchView('saved')">📌 Збережені / Відправка</button>
+  </div>
 
-  <div class="card" id="card">
-    <div class="image-box" id="swipeArea">
-      <span class="badge" id="badge">Лот дня</span>
-      <img id="itemImg" src="" alt="Фото товара" />
-      <button class="nav-btn prev" onclick="prevItem()">‹</button>
-      <button class="nav-btn next" onclick="nextItem()">›</button>
-      <div class="dots" id="dots"></div>
+  <!-- =====================================================================
+       РОЗДІЛ 1: ВІТРИНА (БАНЕР, КАТЕГОРІЇ, КАРТКА ТОВАРУ)
+       ===================================================================== -->
+  <div id="showcaseView">
+
+    <!-- БАНЕР З ПІДТРИМКОЮ КАРТИНОК ТА ВІДЕО -->
+    <div class="banner-box" id="bannerBox">
+      <img id="bannerImg" class="banner-media" src="" alt="Банер" />
+      <video id="bannerVideo" class="banner-media hidden" autoplay muted loop playsinline></video>
+      <div class="banner-overlay">
+        <div class="banner-tag" id="bannerTag">АКЦІЯ / ВІДЕО</div>
+        <div class="banner-title" id="bannerTitle">Заголовок банера</div>
+      </div>
     </div>
 
-    <div class="content">
-      <div class="title-row">
-        <div class="title" id="itemTitle">Название товара</div>
-        <div class="price" id="itemPrice">Цена</div>
+    <!-- КЕРУВАННЯ ШВИДКІСТЮ АВТОПРОКРУТКИ БАНЕРА (3, 5, 8 СЕК) ТА СЛАЙДАМИ -->
+    <div class="banner-controls">
+      <div class="speed-group">
+        <span>Авто:</span>
+        <button class="speed-btn" id="spd3" onclick="setBannerSpeed(3)">3с</button>
+        <button class="speed-btn active" id="spd5" onclick="setBannerSpeed(5)">5с</button>
+        <button class="speed-btn" id="spd8" onclick="setBannerSpeed(8)">8с</button>
+        <button class="speed-btn" id="spd0" onclick="setBannerSpeed(0)">Стоп</button>
       </div>
-      <div class="desc" id="itemDesc">Описание товара</div>
+      <div class="banner-arrows">
+        <button class="mini-btn" onclick="prevBanner()">◀ Банер</button>
+        <button class="mini-btn" onclick="nextBanner()">Банер ▶</button>
+      </div>
+    </div>
 
-      <div class="poll-box">
-        <div class="poll-title">Быстрый опрос по лоту:</div>
-        <div class="poll-options">
-          <button class="poll-btn" id="voteWant" onclick="vote('want')">🔥 Беру / Интересно</button>
-          <button class="poll-btn" id="voteWatch" onclick="vote('watch')">👀 Наблюдаю за ценой</button>
+    <!-- ВКЛАДКИ КАТЕГОРІЙ -->
+    <div class="tabs" id="tabs"></div>
+
+    <!-- КАРТКА ТОВАРУ -->
+    <div class="card" id="card">
+      <div class="image-box" id="swipeArea">
+        <span class="badge" id="badge">Лот дня</span>
+        <img id="itemImg" src="" alt="Фото товару" />
+        <button class="nav-btn prev" onclick="prevItem()">‹</button>
+        <button class="nav-btn next" onclick="nextItem()">›</button>
+        <div class="dots" id="dots"></div>
+      </div>
+
+      <div class="content">
+        <div class="title-row">
+          <div class="title" id="itemTitle">Назва товару</div>
+          <div class="price" id="itemPrice">Ціна</div>
+        </div>
+        <div class="desc" id="itemDesc">Опис товару</div>
+
+        <div class="poll-box">
+          <div class="poll-title">Швидке опитування по лоту:</div>
+          <div class="poll-options">
+            <button class="poll-btn" id="voteWant" onclick="vote('want')">🔥 Беру / Цікаво</button>
+            <button class="poll-btn" id="voteWatch" onclick="vote('watch')">👀 Стежу за ціною</button>
+          </div>
         </div>
       </div>
     </div>
+
+    <!-- КНОПКИ ПІД КАРТКОЮ: ЗАПОВНИТИ, ЗБЕРЕГТИ, ДАЛІ, НАПИСАТИ -->
+    <div class="actions">
+      <button class="btn-secondary" onclick="openEditModal()">✏️ Заповнити</button>
+      <button class="btn-secondary" onclick="saveCurrentItem()">💾 Зберегти у список</button>
+      <button class="btn-secondary" onclick="nextItem()">Далі →</button>
+      <button class="btn-main" onclick="orderItem()">Написати по лоту</button>
+    </div>
+
+    <div class="swipe-hint">Гортайте картки свайпом вліво/вправо або кнопками</div>
   </div>
 
-  <div class="actions">
-    <button class="btn-secondary" onclick="nextItem()">Дальше →</button>
-    <button class="btn-main" onclick="orderItem()">Написать по лоту</button>
+  <!-- =====================================================================
+       РОЗДІЛ 2: ЗБЕРЕЖЕНІ ТОВАРИ (ПЕРЕГЛЯД, ВИБІР УСІХ/ОКРЕМИХ, ВІДПРАВКА)
+       ===================================================================== -->
+  <div id="savedView" class="hidden">
+    <div class="banner-controls">
+      <div class="banner-arrows">
+        <button class="mini-btn" onclick="selectAllSaved(true)">☑️ Вибрати все</button>
+        <button class="mini-btn" onclick="selectAllSaved(false)">⬜ Зняти вибір</button>
+      </div>
+      <button class="mini-btn" onclick="clearSaved()">🗑 Очистити</button>
+    </div>
+
+    <div class="saved-list" id="savedList"></div>
+
+    <div class="actions">
+      <button class="btn-main actions-full" onclick="sendSelectedToTelegram()">
+        ✈️ Надіслати вибране у Telegram (Обране / Контакт)
+      </button>
+    </div>
   </div>
 
-  <div class="swipe-hint">Листайте карточки свайпом влево/вправо или кнопками</div>
+  <!-- =====================================================================
+       МОДАЛЬНЕ ВІКНО «ЗАПОВНИТИ / ЗМІНИТИ ТОВАР»
+       Зміни одразу зберігаються у браузері (localStorage)
+       ===================================================================== -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal">
+      <h3>Заповнити / змінити картку товару</h3>
+
+      <div>
+        <label class="field-label" for="inpCategory">Категорія</label>
+        <input class="field-input" id="inpCategory" type="text" placeholder="Наприклад: Посуд та порцеляна" />
+      </div>
+
+      <div>
+        <label class="field-label" for="inpBadge">Мітка / бейдж (зверху на фото)</label>
+        <input class="field-input" id="inpBadge" type="text" placeholder="Наприклад: Німеччина • Вінтаж" />
+      </div>
+
+      <div>
+        <label class="field-label" for="inpTitle">Назва товару</label>
+        <input class="field-input" id="inpTitle" type="text" placeholder="Наприклад: Кавовий сервіз Bavaria" />
+      </div>
+
+      <div>
+        <label class="field-label" for="inpPrice">Ціна</label>
+        <input class="field-input" id="inpPrice" type="text" placeholder="Наприклад: 1 450 грн" />
+      </div>
+
+      <div>
+        <label class="field-label" for="inpImage">Посилання на картинку (URL)</label>
+        <input class="field-input" id="inpImage" type="text" placeholder="https://..." />
+      </div>
+
+      <div>
+        <label class="field-label" for="inpDesc">Опис товару</label>
+        <textarea class="field-textarea" id="inpDesc" placeholder="Короткий опис, стан, комплектність..."></textarea>
+      </div>
+
+      <div class="actions">
+        <button class="btn-secondary" onclick="closeEditModal()">Скасувати</button>
+        <button class="btn-main" onclick="saveEditedItem()">Зберегти зміни</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const tg = window.Telegram?.WebApp;
@@ -343,46 +729,119 @@
       tg.expand();
     }
 
-    // ==========================================
-    // 1. УКАЖИ СВОЙ НИК В TELEGRAM (БЕЗ @)
-    // ==========================================
-    const SELLER_USERNAME = "Diqposhop"; // замени на свой личный ник, куда писать в ЛС
+    // =======================================================================
+    // 1. НІК ПРОДАВЦЯ В TELEGRAM (БЕЗ @)
+    // Вкажіть сюди юзернейм, куди надсилатимуться замовлення/списки
+    // =======================================================================
+    const SELLER_USERNAME = "Diqposhop";
 
-    // ==========================================
-    // 2. СПИСОК ТОВАРОВ / КОРОБОВ (МЕНЯЙ ЗДЕСЬ)
-    // ==========================================
-    const ITEMS = [
+    // =======================================================================
+    // 2. СЛАЙДИ БАНЕРА (КАРТИНКИ ТА ВІДЕО)
+    // type: "image" або "video"
+    // src: пряме посилання на картинку або відео (.mp4 / .webm)
+    // =======================================================================
+    const BANNER_SLIDES = [
       {
-        category: "Посуда и фарфор",
-        badge: "Германия • Винтаж",
-        title: "Кофейный сервиз Bavaria",
+        type: "image",
+        tag: "НОВЕ НАДХОДЖЕННЯ",
+        title: "Вінтажний посуд та декор з Європи",
+        src: "https://images.unsplash.com/photo-1577937927133-66ef06acdf18?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        type: "video",
+        tag: "ВІДЕООГЛЯД",
+        title: "Коротке відео з розпакування лотів",
+        src: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+      },
+      {
+        type: "image",
+        tag: "КОРОБА ТА МІКС",
+        title: "Вигідні збірні короби для дому та перепродажу",
+        src: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=900&q=80"
+      }
+    ];
+
+    // =======================================================================
+    // 3. ПОЧАТКОВИЙ СПИСОК ТОВАРІВ
+    // Можна редагувати тут у коді або прямо на екрані кнопкою «Заповнити»
+    // =======================================================================
+    const DEFAULT_ITEMS = [
+      {
+        category: "Посуд та порцеляна",
+        badge: "Німеччина • Вінтаж",
+        title: "Кавовий сервіз Bavaria",
         price: "1 450 грн",
-        desc: "Тонкий европейский фарфор с позолотой. Идеальное состояние без сколов, 15 предметов в комплекте.",
+        desc: "Тонка європейська порцеляна з позолотою. Відмінний стан без сколів, 15 предметів у комплекті.",
         image: "https://images.unsplash.com/photo-1577937927133-66ef06acdf18?auto=format&fit=crop&w=900&q=80"
       },
       {
-        category: "Короба / Микс",
-        badge: "Новый завоз",
-        title: "Короб №4 — Декор и посуда",
+        category: "Короба / Мікс",
+        badge: "Новий завіз",
+        title: "Короб №4 — Декор та посуд",
         price: "2 200 грн",
-        desc: "Сборный короб из Германии: хрусталь, подсвечники, мелкая кухонная утварь и винтажные находки.",
+        desc: "Збірний короб з Німеччини: кришталь, свічники, дрібне кухонне приладдя та вінтажні знахідки.",
         image: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=900&q=80"
       },
       {
-        category: "Техника",
-        badge: "Проверено",
-        title: "Винтажная настольная лампа",
+        category: "Техніка",
+        badge: "Перевірено",
+        title: "Вінтажна настільна лампа",
         price: "980 грн",
-        desc: "Латунное основание, тёплый мягкий свет. Полностью исправна, отлично подойдёт в интерьер.",
+        desc: "Латунна основа, тепле м'яке світло. Повністю справна, чудово пасуватиме до інтер'єру.",
         image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=900&q=80"
       }
     ];
 
+    const STORAGE_ITEMS_KEY = "diqpo_items_v1";
+    const STORAGE_SAVED_KEY = "diqpo_saved_v1";
+
+    function loadItems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_ITEMS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+    }
+
+    function persistItems() {
+      try {
+        localStorage.setItem(STORAGE_ITEMS_KEY, JSON.stringify(ITEMS));
+      } catch (e) {}
+    }
+
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem(STORAGE_SAVED_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function persistSaved() {
+      try {
+        localStorage.setItem(STORAGE_SAVED_KEY, JSON.stringify(savedList));
+      } catch (e) {}
+      updateSavedBadge();
+    }
+
+    let ITEMS = loadItems();
+    let savedList = loadSaved();
     let currentIndex = 0;
+    let bannerIndex = 0;
+    let bannerIntervalSec = 5;
+    let bannerTimer = null;
     const votes = {};
 
+    // Елементи DOM
     const tabsEl = document.getElementById("tabs");
     const counterEl = document.getElementById("counter");
+    const savedBadgeEl = document.getElementById("savedBadge");
     const badgeEl = document.getElementById("badge");
     const imgEl = document.getElementById("itemImg");
     const titleEl = document.getElementById("itemTitle");
@@ -392,6 +851,69 @@
     const voteWantEl = document.getElementById("voteWant");
     const voteWatchEl = document.getElementById("voteWatch");
 
+    const bannerImgEl = document.getElementById("bannerImg");
+    const bannerVideoEl = document.getElementById("bannerVideo");
+    const bannerTagEl = document.getElementById("bannerTag");
+    const bannerTitleEl = document.getElementById("bannerTitle");
+
+    const showcaseViewEl = document.getElementById("showcaseView");
+    const savedViewEl = document.getElementById("savedView");
+    const modeShowcaseBtnEl = document.getElementById("modeShowcaseBtn");
+    const modeSavedBtnEl = document.getElementById("modeSavedBtn");
+    const savedListEl = document.getElementById("savedList");
+
+    // =======================================================================
+    // ЛОГІКА БАНЕРА (ФОТО / ВІДЕО + АВТОПРОКРУТКА 3 / 5 / 8 СЕК)
+    // =======================================================================
+    function renderBanner() {
+      const slide = BANNER_SLIDES[bannerIndex % BANNER_SLIDES.length];
+      bannerTagEl.textContent = slide.tag || "БАНЕР";
+      bannerTitleEl.textContent = slide.title || "";
+
+      if (slide.type === "video") {
+        bannerImgEl.classList.add("hidden");
+        bannerVideoEl.classList.remove("hidden");
+        if (bannerVideoEl.src !== slide.src) {
+          bannerVideoEl.src = slide.src;
+        }
+        bannerVideoEl.play().catch(() => {});
+      } else {
+        bannerVideoEl.pause();
+        bannerVideoEl.classList.add("hidden");
+        bannerImgEl.classList.remove("hidden");
+        bannerImgEl.src = slide.src;
+      }
+    }
+
+    function nextBanner() {
+      bannerIndex = (bannerIndex + 1) % BANNER_SLIDES.length;
+      renderBanner();
+    }
+
+    function prevBanner() {
+      bannerIndex = (bannerIndex - 1 + BANNER_SLIDES.length) % BANNER_SLIDES.length;
+      renderBanner();
+    }
+
+    function setBannerSpeed(seconds) {
+      bannerIntervalSec = seconds;
+      [3, 5, 8, 0].forEach((s) => {
+        const btn = document.getElementById(`spd${s}`);
+        if (btn) btn.classList.toggle("active", s === seconds);
+      });
+
+      if (bannerTimer) {
+        clearInterval(bannerTimer);
+        bannerTimer = null;
+      }
+      if (seconds > 0) {
+        bannerTimer = setInterval(nextBanner, seconds * 1000);
+      }
+    }
+
+    // =======================================================================
+    // ЛОГІКА КАРТОК ТОВАРІВ ТА ВКЛАДОК КАТЕГОРІЙ
+    // =======================================================================
     function renderTabs() {
       tabsEl.innerHTML = "";
       ITEMS.forEach((item, idx) => {
@@ -429,6 +951,7 @@
 
       renderTabs();
       renderDots();
+      updateSavedBadge();
     }
 
     function nextItem() {
@@ -449,10 +972,148 @@
       renderCard();
     }
 
-    function orderItem() {
+    // =======================================================================
+    // КНОПКА «ЗАПОВНИТИ» — РЕДАГУВАННЯ ТА ЗБЕРЕЖЕННЯ ДАНИХ ТОВАРУ
+    // =======================================================================
+    function openEditModal() {
       const item = ITEMS[currentIndex];
-      const text = encodeURIComponent(`Привет! Интересует лот из витрины: "${item.title}" (${item.price})`);
-      const url = `https://t.me/${SELLER_USERNAME}?text=${text}`;
+      document.getElementById("inpCategory").value = item.category || "";
+      document.getElementById("inpBadge").value = item.badge || "";
+      document.getElementById("inpTitle").value = item.title || "";
+      document.getElementById("inpPrice").value = item.price || "";
+      document.getElementById("inpImage").value = item.image || "";
+      document.getElementById("inpDesc").value = item.desc || "";
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    function closeEditModal() {
+      document.getElementById("editModal").classList.remove("open");
+    }
+
+    function saveEditedItem() {
+      const item = ITEMS[currentIndex];
+      item.category = document.getElementById("inpCategory").value.trim() || "Без категорії";
+      item.badge = document.getElementById("inpBadge").value.trim() || "Лот";
+      item.title = document.getElementById("inpTitle").value.trim() || "Назва товару";
+      item.price = document.getElementById("inpPrice").value.trim() || "Ціна уточнюється";
+      item.image = document.getElementById("inpImage").value.trim() || item.image;
+      item.desc = document.getElementById("inpDesc").value.trim();
+
+      persistItems();
+      closeEditModal();
+      renderCard();
+    }
+
+    // =======================================================================
+    // ЗБЕРЕЖЕННЯ, ПЕРЕГЛЯД, ВИБІР ТА ВІДПРАВКА В TELEGRAM
+    // =======================================================================
+    function updateSavedBadge() {
+      savedBadgeEl.textContent = `Збережено: ${savedList.length}`;
+    }
+
+    function saveCurrentItem() {
+      const item = ITEMS[currentIndex];
+      savedList.push({
+        id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        selected: true,
+        category: item.category,
+        title: item.title,
+        price: item.price,
+        desc: item.desc,
+        image: item.image
+      });
+      persistSaved();
+      if (tg?.showPopup) {
+        tg.showPopup({
+          title: "Збережено",
+          message: `Товар «${item.title}» додано до розділу «Збережені».`,
+          buttons: [{ type: "ok" }]
+        });
+      }
+    }
+
+    function switchView(viewName) {
+      const isSaved = viewName === "saved";
+      showcaseViewEl.classList.toggle("hidden", isSaved);
+      savedViewEl.classList.toggle("hidden", !isSaved);
+      modeShowcaseBtnEl.classList.toggle("active", !isSaved);
+      modeSavedBtnEl.classList.toggle("active", isSaved);
+      if (isSaved) {
+        renderSavedList();
+      }
+    }
+
+    function renderSavedList() {
+      savedListEl.innerHTML = "";
+      if (!savedList.length) {
+        savedListEl.innerHTML = '<div class="desc">Список поки порожній. Натисніть «Зберегти у список» на картці товару.</div>';
+        return;
+      }
+
+      savedList.forEach((entry, idx) => {
+        const card = document.createElement("div");
+        card.className = "saved-item";
+        card.innerHTML = `
+          <div class="saved-top">
+            <img class="saved-thumb" src="${entry.image}" alt="${entry.title}" />
+            <div class="saved-info">
+              <div class="saved-title">${entry.title}</div>
+              <div class="saved-price">${entry.price} • ${entry.category}</div>
+              <div class="desc">${entry.desc || ""}</div>
+            </div>
+          </div>
+          <div class="saved-row-actions">
+            <label class="check-label">
+              <input type="checkbox" ${entry.selected ? "checked" : ""} onchange="toggleSelectSaved(${idx}, this.checked)" />
+              <span>Обрати для відправки</span>
+            </label>
+            <div class="banner-arrows">
+              <button class="mini-btn" onclick="sendSingleSaved(${idx})">✈️ Надіслати</button>
+              <button class="mini-btn" onclick="removeSaved(${idx})">✖ Видалити</button>
+            </div>
+          </div>
+        `;
+        savedListEl.appendChild(card);
+      });
+    }
+
+    function toggleSelectSaved(idx, checked) {
+      if (savedList[idx]) {
+        savedList[idx].selected = checked;
+        persistSaved();
+      }
+    }
+
+    function selectAllSaved(checked) {
+      savedList.forEach((el) => { el.selected = checked; });
+      persistSaved();
+      renderSavedList();
+    }
+
+    function removeSaved(idx) {
+      savedList.splice(idx, 1);
+      persistSaved();
+      renderSavedList();
+    }
+
+    function clearSaved() {
+      savedList = [];
+      persistSaved();
+      renderSavedList();
+    }
+
+    function formatOrderText(list) {
+      const lines = ["Вітаю! Підбірка / замовлення з вітрини Diqpo:", ""];
+      list.forEach((it, i) => {
+        lines.push(`${i + 1}. ${it.title} — ${it.price} (${it.category})`);
+        if (it.desc) lines.push(`   Опис: ${it.desc}`);
+        if (it.image) lines.push(`   Фото: ${it.image}`);
+      });
+      return lines.join("\n");
+    }
+
+    function openTelegramShare(text) {
+      const url = `https://t.me/${SELLER_USERNAME}?text=${encodeURIComponent(text)}`;
       if (tg) {
         tg.openTelegramLink(url);
       } else {
@@ -460,7 +1121,28 @@
       }
     }
 
-    // Свайп пальцем влево/вправо
+    function sendSingleSaved(idx) {
+      const entry = savedList[idx];
+      if (!entry) return;
+      openTelegramShare(formatOrderText([entry]));
+    }
+
+    function sendSelectedToTelegram() {
+      const chosen = savedList.filter((it) => it.selected);
+      if (!chosen.length) {
+        if (tg?.showAlert) tg.showAlert("Оберіть хоча б один товар галочкою.");
+        return;
+      }
+      openTelegramShare(formatOrderText(chosen));
+    }
+
+    function orderItem() {
+      const item = ITEMS[currentIndex];
+      const text = `Вітаю! Цікавить лот з вітрини: «${item.title}» (${item.price})`;
+      openTelegramShare(text);
+    }
+
+    // Свайп пальцем вліво / вправо по картці товару
     let touchStartX = 0;
     const swipeArea = document.getElementById("swipeArea");
     swipeArea.addEventListener("touchstart", (e) => {
@@ -472,7 +1154,10 @@
       if (diff > 40) prevItem();
     });
 
+    // Запуск вітрини та автопрокрутки банера (за замовчуванням 5 секунд)
+    renderBanner();
+    setBannerSpeed(5);
     renderCard();
   </script>
 </body>
-  </html>
+</html>
